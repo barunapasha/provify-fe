@@ -193,9 +193,53 @@ export function useManageCampaign() {
     }
   };
 
+  const refund = async (
+    campaignId: string,
+    donationId: string,
+  ): Promise<string> => {
+    const donorPubkey = checkWallet();
+    setIsLoading(true);
+    setError(null);
+    setTxHash(null);
+
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const program = getProgram(connection, wallet as any);
+
+      const signature = await program.methods
+        .refund()
+        .accounts({
+          donor: donorPubkey,
+          campaign: new PublicKey(campaignId),
+          donation: new PublicKey(donationId),
+        })
+        .rpc();
+
+      const latestBlockhash = await connection.getLatestBlockhash();
+      await connection.confirmTransaction(
+        {
+          signature,
+          ...latestBlockhash,
+        },
+        "confirmed",
+      );
+
+      setTxHash(signature);
+      return signature;
+    } catch (err: unknown) {
+      console.error("Refund failed:", err);
+      const errorMsg = err instanceof Error ? err.message : "Refund failed";
+      setError(errorMsg);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return {
     submitProof,
     requestDisbursement,
+    refund,
     closeCampaign,
     isLoading,
     txHash,

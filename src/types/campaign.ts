@@ -47,6 +47,7 @@ export interface Donation {
 
 export interface DonationWithCampaign extends Donation {
   campaignTitle: string;
+  refundable: boolean;
 }
 
 /**
@@ -81,6 +82,22 @@ export function isCampaignDonatable(
   >,
 ): boolean {
   return effectiveCampaignStatus(campaign) === "Active";
+}
+
+export function isTargetReached(
+  campaign: Pick<Campaign, "targetAmount" | "currentAmount">,
+): boolean {
+  return BigInt(campaign.currentAmount) >= BigInt(campaign.targetAmount);
+}
+
+/** Same rule as the on-chain `refund`: deadline passed, target not reached. */
+export function isRefundable(
+  campaign: Pick<Campaign, "deadline" | "targetAmount" | "currentAmount">,
+): boolean {
+  return (
+    Math.floor(Date.now() / 1000) >= parseInt(campaign.deadline) &&
+    !isTargetReached(campaign)
+  );
 }
 
 /** Convert an effective status string to the literal CampaignStatus shape. */

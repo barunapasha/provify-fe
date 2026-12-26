@@ -180,6 +180,7 @@ function VerifyTxContent({ txSignature }: { txSignature: string }) {
               {data.type === "submit_proof" && t("statusSubmitProof")}
               {data.type === "request_disbursement" &&
                 t("statusRequestDisbursement")}
+              {data.type === "refund" && t("statusRefund")}
               {data.type === "close_campaign" && t("statusCloseCampaign")}
             </Typography>
             <Typography

@@ -181,6 +181,28 @@
       ]
     },
     {
+      "name": "refund",
+      "discriminator": [2, 96, 183, 251, 63, 208, 46, 46],
+      "accounts": [
+        {
+          "name": "donor",
+          "writable": true,
+          "signer": true,
+          "relations": ["donation"]
+        },
+        {
+          "name": "campaign",
+          "writable": true,
+          "relations": ["donation"]
+        },
+        {
+          "name": "donation",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "request_disbursement",
       "discriminator": [252, 238, 81, 213, 174, 115, 250, 122],
       "accounts": [
@@ -287,33 +309,58 @@
     },
     {
       "code": 6007,
+      "name": "TargetReached",
+      "msg": "Campaign funding target has been reached"
+    },
+    {
+      "code": 6008,
       "name": "TitleTooLong",
       "msg": "Title exceeds maximum length of 100 characters"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "DescriptionTooLong",
       "msg": "Description exceeds maximum length of 500 characters"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "NoMilestones",
       "msg": "Campaign must have at least one milestone"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "name": "ProofAlreadySubmitted",
       "msg": "Proof has already been submitted for this milestone"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "name": "DeadlineInPast",
       "msg": "Deadline must be in the future"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "name": "HasActiveDonations",
       "msg": "Campaign has active donations and cannot be closed"
+    },
+    {
+      "code": 6014,
+      "name": "InvalidAmount",
+      "msg": "Donation amount is below the minimum of 0.001 SOL"
+    },
+    {
+      "code": 6015,
+      "name": "TargetNotReached",
+      "msg": "Campaign funding target has not been reached"
+    },
+    {
+      "code": 6016,
+      "name": "DeadlineNotReached",
+      "msg": "Campaign deadline has not passed yet"
+    },
+    {
+      "code": 6017,
+      "name": "NotDonor",
+      "msg": "Only the donor of this donation can request the refund"
     }
   ],
   "types": [
@@ -499,6 +546,11 @@
       "name": "MILESTONE_SEED",
       "type": "bytes",
       "value": "[109, 105, 108, 101, 115, 116, 111, 110, 101]"
+    },
+    {
+      "name": "MIN_DONATION_LAMPORTS",
+      "type": "u64",
+      "value": "1000000"
     }
   ]
 }
