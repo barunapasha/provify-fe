@@ -46,22 +46,6 @@ export type ProvifyContract = {
         {
           name: "campaign";
           writable: true;
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [99, 97, 109, 112, 97, 105, 103, 110];
-              },
-              {
-                kind: "account";
-                path: "creator";
-              },
-              {
-                kind: "arg";
-                path: "title";
-              }
-            ];
-          };
         },
         {
           name: "systemProgram";
@@ -367,6 +351,11 @@ export type ProvifyContract = {
       code: 6017;
       name: "notDonor";
       msg: "Only the donor of this donation can request the refund";
+    },
+    {
+      code: 6018;
+      name: "proofTooLong";
+      msg: "Proof reference exceeds maximum length of 200 characters";
     }
   ];
   types: [
