@@ -20,6 +20,7 @@ export interface ProvifyTxResult {
     | "donate"
     | "submit_proof"
     | "request_disbursement"
+    | "refund"
     | "close_campaign";
   slot: number;
   timestamp: number;

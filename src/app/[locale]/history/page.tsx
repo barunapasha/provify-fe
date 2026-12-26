@@ -1,8 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import {
+  Alert,
   Box,
+  Button,
   Container,
   Typography,
   Paper,
@@ -19,6 +22,8 @@ import { Link } from "@/i18n/routing";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { useWalletDonations } from "@/hooks/useWalletDonations";
+import { useManageCampaign } from "@/hooks/useManageCampaign";
+import { DonationWithCampaign } from "@/types/campaign";
 import { useTranslations } from "next-intl";
 import WalletGuard from "@/components/wallet/WalletGuard";
 import TxBadge from "@/components/ui/TxBadge";
@@ -35,9 +40,22 @@ export default function HistoryPage() {
 function HistoryContent() {
   const t = useTranslations("history");
   const { publicKey } = useWallet();
-  const { donations, isLoading } = useWalletDonations(
+  const { donations, isLoading, mutate } = useWalletDonations(
     publicKey?.toBase58() ?? null,
   );
+  const { refund, isLoading: isRefunding, error } = useManageCampaign();
+  const [refundedSol, setRefundedSol] = useState<number | null>(null);
+
+  const handleRefund = async (d: DonationWithCampaign) => {
+    setRefundedSol(null);
+    try {
+      await refund(d.campaign, d.pubkey);
+      setRefundedSol(parseFloat(d.amount) / LAMPORTS_PER_SOL);
+      mutate();
+    } catch {
+      // the hook already exposes the message through `error`
+    }
+  };
 
   return (
     <Container maxWidth="lg" sx={{ py: 6 }}>
@@ -56,6 +74,17 @@ function HistoryContent() {
           </Typography>
         )}
       </Box>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {error}
+        </Alert>
+      )}
+      {refundedSol !== null && (
+        <Alert severity="success" sx={{ mb: 3 }}>
+          {t("refundSuccess", { amount: String(refundedSol) })}
+        </Alert>
+      )}
 
       {isLoading ? (
         <Skeleton variant="rectangular" height={300} sx={{ borderRadius: 2 }} />
@@ -107,6 +136,17 @@ function HistoryContent() {
                       <TxBadge txHash={d.pubkey} />
                     </TableCell>
                     <TableCell align="right">
+                      {d.refundable && (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          disabled={isRefunding}
+                          onClick={() => handleRefund(d)}
+                          sx={{ mr: 1 }}
+                        >
+                          {t("btnRefund")}
+                        </Button>
+                      )}
                       <Link href={`/campaigns/${d.campaign}`} passHref>
                         <IconButton size="small" color="primary">
                           <ArrowForwardIcon fontSize="small" />

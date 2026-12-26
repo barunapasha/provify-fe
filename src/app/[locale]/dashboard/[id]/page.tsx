@@ -44,6 +44,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import {
   effectiveCampaignStatus,
   campaignStatusLiteral,
+  isTargetReached,
 } from "@/types/campaign";
 import EmptyState from "@/components/ui/EmptyState";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -135,6 +136,8 @@ function ManageCampaignContent({ campaignId }: { campaignId: string }) {
     : 0;
 
   const escrowSol = Math.max(0, currentSol - releasedSol);
+
+  const targetReached = isTargetReached(campaign);
 
   const deadlineDate = new Date(parseInt(campaign.deadline) * 1000);
   const daysLeft = Math.max(
@@ -396,6 +399,11 @@ function ManageCampaignContent({ campaignId }: { campaignId: string }) {
               <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
                 {t("disbursementDesc")}
               </Typography>
+              {!targetReached && (
+                <Alert severity="info" sx={{ mb: 3 }}>
+                  {t("targetNotReached")}
+                </Alert>
+              )}
 
               <List disablePadding>
                 {campaign.milestones?.map((m, idx) => {
@@ -482,7 +490,7 @@ function ManageCampaignContent({ campaignId }: { campaignId: string }) {
                                 sx={{ borderRadius: 1, fontWeight: 700 }}
                               />
                             )}
-                            {"proofSubmitted" in m.status && (
+                            {"ProofSubmitted" in m.status && (
                               <Chip
                                 label={t("proofSubmitted")}
                                 color="info"
@@ -516,11 +524,12 @@ function ManageCampaignContent({ campaignId }: { campaignId: string }) {
                             </Button>
                           )}
 
-                          {"proofSubmitted" in m.status && (
+                          {"ProofSubmitted" in m.status && (
                             <Button
                               variant="contained"
                               color="primary"
                               size="small"
+                              disabled={!targetReached}
                               onClick={() => handleOpenDisburseDialog(m.index)}
                               sx={{
                                 borderRadius: 1.5,

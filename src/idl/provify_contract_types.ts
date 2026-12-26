@@ -30,7 +30,7 @@ export type ProvifyContract = {
         {
           name: "systemProgram";
           address: "11111111111111111111111111111111";
-        },
+        }
       ];
       args: [];
     },
@@ -59,14 +59,14 @@ export type ProvifyContract = {
               {
                 kind: "arg";
                 path: "title";
-              },
+              }
             ];
           };
         },
         {
           name: "systemProgram";
           address: "11111111111111111111111111111111";
-        },
+        }
       ];
       args: [
         {
@@ -96,7 +96,7 @@ export type ProvifyContract = {
         {
           name: "milestoneCount";
           type: "u8";
-        },
+        }
       ];
     },
     {
@@ -119,7 +119,7 @@ export type ProvifyContract = {
         {
           name: "systemProgram";
           address: "11111111111111111111111111111111";
-        },
+        }
       ];
       args: [
         {
@@ -133,7 +133,7 @@ export type ProvifyContract = {
         {
           name: "targetAmount";
           type: "u64";
-        },
+        }
       ];
     },
     {
@@ -170,21 +170,43 @@ export type ProvifyContract = {
                 kind: "account";
                 path: "campaign.donation_count";
                 account: "campaign";
-              },
+              }
             ];
           };
         },
         {
           name: "systemProgram";
           address: "11111111111111111111111111111111";
-        },
+        }
       ];
       args: [
         {
           name: "amount";
           type: "u64";
-        },
+        }
       ];
+    },
+    {
+      name: "refund";
+      discriminator: [2, 96, 183, 251, 63, 208, 46, 46];
+      accounts: [
+        {
+          name: "donor";
+          writable: true;
+          signer: true;
+          relations: ["donation"];
+        },
+        {
+          name: "campaign";
+          writable: true;
+          relations: ["donation"];
+        },
+        {
+          name: "donation";
+          writable: true;
+        }
+      ];
+      args: [];
     },
     {
       name: "requestDisbursement";
@@ -208,10 +230,10 @@ export type ProvifyContract = {
           name: "systemProgram";
           docs: [
             "Remaining accounts: pass ALL other milestone accounts for this campaign",
-            "so we can check if every milestone has been released.",
+            "so we can check if every milestone has been released."
           ];
           address: "11111111111111111111111111111111";
-        },
+        }
       ];
       args: [];
     },
@@ -231,15 +253,15 @@ export type ProvifyContract = {
         {
           name: "milestone";
           writable: true;
-        },
+        }
       ];
       args: [
         {
           name: "proofUri";
           type: "string";
-        },
+        }
       ];
-    },
+    }
   ];
   accounts: [
     {
@@ -253,7 +275,7 @@ export type ProvifyContract = {
     {
       name: "milestone";
       discriminator: [38, 210, 239, 177, 85, 184, 10, 44];
-    },
+    }
   ];
   errors: [
     {
@@ -293,34 +315,59 @@ export type ProvifyContract = {
     },
     {
       code: 6007;
+      name: "targetReached";
+      msg: "Campaign funding target has been reached";
+    },
+    {
+      code: 6008;
       name: "titleTooLong";
       msg: "Title exceeds maximum length of 100 characters";
     },
     {
-      code: 6008;
+      code: 6009;
       name: "descriptionTooLong";
       msg: "Description exceeds maximum length of 500 characters";
     },
     {
-      code: 6009;
+      code: 6010;
       name: "noMilestones";
       msg: "Campaign must have at least one milestone";
     },
     {
-      code: 6010;
+      code: 6011;
       name: "proofAlreadySubmitted";
       msg: "Proof has already been submitted for this milestone";
     },
     {
-      code: 6011;
+      code: 6012;
       name: "deadlineInPast";
       msg: "Deadline must be in the future";
     },
     {
-      code: 6012;
+      code: 6013;
       name: "hasActiveDonations";
       msg: "Campaign has active donations and cannot be closed";
     },
+    {
+      code: 6014;
+      name: "invalidAmount";
+      msg: "Donation amount is below the minimum of 0.001 SOL";
+    },
+    {
+      code: 6015;
+      name: "targetNotReached";
+      msg: "Campaign funding target has not been reached";
+    },
+    {
+      code: 6016;
+      name: "deadlineNotReached";
+      msg: "Campaign deadline has not passed yet";
+    },
+    {
+      code: 6017;
+      name: "notDonor";
+      msg: "Only the donor of this donation can request the refund";
+    }
   ];
   types: [
     {
@@ -379,7 +426,7 @@ export type ProvifyContract = {
           {
             name: "bump";
             type: "u8";
-          },
+          }
         ];
       };
     },
@@ -396,7 +443,7 @@ export type ProvifyContract = {
           },
           {
             name: "closed";
-          },
+          }
         ];
       };
     },
@@ -424,7 +471,7 @@ export type ProvifyContract = {
           {
             name: "bump";
             type: "u8";
-          },
+          }
         ];
       };
     },
@@ -468,7 +515,7 @@ export type ProvifyContract = {
           {
             name: "bump";
             type: "u8";
-          },
+          }
         ];
       };
     },
@@ -485,10 +532,10 @@ export type ProvifyContract = {
           },
           {
             name: "released";
-          },
+          }
         ];
       };
-    },
+    }
   ];
   constants: [
     {
@@ -506,5 +553,10 @@ export type ProvifyContract = {
       type: "bytes";
       value: "[109, 105, 108, 101, 115, 116, 111, 110, 101]";
     },
+    {
+      name: "minDonationLamports";
+      type: "u64";
+      value: "1000000";
+    }
   ];
 };

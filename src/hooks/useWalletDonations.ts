@@ -4,7 +4,7 @@ import { PROGRAM_ID } from "@/lib/program";
 import { PublicKey } from "@solana/web3.js";
 import { BorshAccountsCoder } from "@coral-xyz/anchor";
 import { IDL } from "@/idl/provify_contract";
-import { DonationWithCampaign } from "@/types/campaign";
+import { DonationWithCampaign, isRefundable } from "@/types/campaign";
 
 const coder = new BorshAccountsCoder(IDL as never);
 
@@ -63,6 +63,7 @@ async function fetchWalletDonations(
   const campaignPubkeys = uniqueCampaigns.map((c) => new PublicKey(c));
 
   const titleMap: Record<string, string> = {};
+  const refundableMap: Record<string, boolean> = {};
   if (campaignPubkeys.length > 0) {
     const infos = await connection.getMultipleAccountsInfo(campaignPubkeys);
     uniqueCampaigns.forEach((pubkeyStr, idx) => {
@@ -72,6 +73,11 @@ async function fetchWalletDonations(
         const cData = coder.decode("Campaign", info.data);
         if (cData) {
           titleMap[pubkeyStr] = cData.title;
+          refundableMap[pubkeyStr] = isRefundable({
+            deadline: cData.deadline.toString(),
+            targetAmount: cData.target_amount.toString(),
+            currentAmount: cData.current_amount.toString(),
+          });
         }
       } catch (err) {
         console.error("Failed to decode campaign for history:", err);
@@ -82,6 +88,7 @@ async function fetchWalletDonations(
   return decoded.map((d) => ({
     ...d,
     campaignTitle: titleMap[d.campaign] || "Unknown Campaign",
+    refundable: refundableMap[d.campaign] ?? false,
   }));
 }
 
