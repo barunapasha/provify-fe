@@ -52,9 +52,14 @@ export function useCreateCampaign() {
         Math.round(targetAmountSol * 1_000_000_000),
       );
 
-      // Derive Campaign PDA: seeds = [b"campaign", creator, title]
+      // Derive Campaign PDA: seeds = [b"campaign", creator, title in 32-byte parts]
+      const titleBytes = Buffer.from(title);
       const [campaignPdaKey] = PublicKey.findProgramAddressSync(
-        [Buffer.from("campaign"), creatorPubkey.toBuffer(), Buffer.from(title)],
+        [
+          Buffer.from("campaign"),
+          creatorPubkey.toBuffer(),
+          ...[0, 32, 64, 96].map((i) => titleBytes.subarray(i, i + 32)),
+        ],
         PROGRAM_ID,
       );
 
