@@ -200,7 +200,7 @@ function VerifyTxContent({ txSignature }: { txSignature: string }) {
         <CardContent sx={{ p: 4 }}>
           {/* Card Body specific to Tx type */}
           <Stack spacing={3}>
-            {data.type === "donate" && (
+            {(data.type === "donate" || data.type === "refund") && (
               <>
                 <DetailRow
                   label={t("donor")}

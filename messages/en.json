@@ -221,7 +221,8 @@
     "proofUri": "Proof Document",
     "viewProof": "View Proof (IPFS)",
     "recipient": "Recipient",
-    "closedLabel": "Escrow Account Closed",
-    "closedDesc": "The campaign escrow account has been closed and remaining rent SOL was returned to the creator."
+    "viewExplorer": "View on Solana Explorer",
+    "closedLabel": "Campaign Closed",
+    "closedDesc": "The campaign status is now Closed, so it can no longer accept donations. The campaign account and its rent deposit remain on the blockchain."
   }
 }

@@ -43,18 +43,6 @@ export interface ProvifyTxResult {
   proofUri?: string;
 }
 
-function getHumanType(anchorName: string): ProvifyTxResult["type"] {
-  const mapping: Record<string, ProvifyTxResult["type"]> = {
-    createCampaign: "create_campaign",
-    createMilestone: "create_milestone",
-    donate: "donate",
-    submitProof: "submit_proof",
-    requestDisbursement: "request_disbursement",
-    closeCampaign: "close_campaign",
-  };
-  return mapping[anchorName] || (anchorName as ProvifyTxResult["type"]);
-}
-
 function deriveMilestoneIndex(
   campaignPubkeyStr: string,
   milestonePubkeyStr: string,
@@ -114,7 +102,7 @@ async function verifyTransaction(
     throw new Error("Could not parse instruction data");
   }
 
-  const type = decoded.name;
+  const type = decoded.name as ProvifyTxResult["type"];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const accounts = ix.accounts.map((acc: any) =>
     acc.toBase58 ? acc.toBase58() : acc.toString(),
@@ -122,39 +110,39 @@ async function verifyTransaction(
 
   const result: ProvifyTxResult = {
     signature: txSignature,
-    type: getHumanType(type),
+    type,
     slot: tx.slot,
     timestamp: tx.blockTime || 0,
     fee: tx.meta?.fee || 0,
     raw: tx,
   };
 
-  if (type === "createCampaign") {
+  if (type === "create_campaign") {
     result.creator = accounts[0];
     result.campaign = accounts[1];
     result.title = decoded.data.title;
     result.description = decoded.data.description;
-    result.imageUri = decoded.data.imageUri;
+    result.imageUri = decoded.data.image_uri;
     result.category = decoded.data.category;
-    result.amount = decoded.data.targetAmount.toString();
+    result.amount = decoded.data.target_amount.toString();
     result.deadline = decoded.data.deadline.toString();
-    result.milestoneCount = decoded.data.milestoneCount;
-  } else if (type === "createMilestone") {
+    result.milestoneCount = decoded.data.milestone_count;
+  } else if (type === "create_milestone") {
     result.creator = accounts[0];
     result.campaign = accounts[1];
     result.milestone = accounts[2];
     result.milestoneIndex = decoded.data.index;
     result.title = decoded.data.title;
-    result.amount = decoded.data.targetAmount.toString();
+    result.amount = decoded.data.target_amount.toString();
   } else if (type === "donate") {
     result.donor = accounts[0];
     result.campaign = accounts[1];
     result.amount = decoded.data.amount.toString();
-  } else if (type === "submitProof") {
+  } else if (type === "submit_proof") {
     result.creator = accounts[0];
     result.campaign = accounts[1];
     const milestonePubkeyStr = accounts[2];
-    result.proofUri = decoded.data.proofUri;
+    result.proofUri = decoded.data.proof_uri;
     result.milestoneIndex = deriveMilestoneIndex(
       accounts[1],
       milestonePubkeyStr,
@@ -173,7 +161,7 @@ async function verifyTransaction(
     } catch (e) {
       console.warn("Could not fetch milestone title:", e);
     }
-  } else if (type === "requestDisbursement") {
+  } else if (type === "request_disbursement") {
     result.creator = accounts[0];
     result.campaign = accounts[1];
     const milestonePubkeyStr = accounts[2];
@@ -191,7 +179,7 @@ async function verifyTransaction(
         const mData = accountsCoder.decode("Milestone", mInfo.data);
         if (mData) {
           result.milestoneTitle = mData.title;
-          amountLamports = mData.targetAmount.toString();
+          amountLamports = mData.target_amount.toString();
         }
       }
     } catch (e) {
@@ -215,7 +203,19 @@ async function verifyTransaction(
       }
     }
     result.amount = amountLamports;
-  } else if (type === "closeCampaign") {
+  } else if (type === "refund") {
+    result.donor = accounts[0];
+    result.campaign = accounts[1];
+    // The donation account is closed, so read the amount from the campaign balance
+    const campaignIdx = tx.transaction.message.accountKeys.findIndex(
+      (k) => k.pubkey.toBase58() === accounts[1],
+    );
+    if (tx.meta && campaignIdx !== -1) {
+      result.amount = String(
+        tx.meta.preBalances[campaignIdx] - tx.meta.postBalances[campaignIdx],
+      );
+    }
+  } else if (type === "close_campaign") {
     result.creator = accounts[0];
     result.campaign = accounts[1];
   }
